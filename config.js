@@ -15,7 +15,7 @@ module.exports = {
   PORT: process.env.PORT || 3000,
   JWT_SECRET: process.env.JWT_SECRET || (() => {
     if (process.env.NODE_ENV === 'production') {
-      throw new Error('JWT_SECRET wajib diset di environment variables!');
+      throw new Error('B3s4rR4h4s14JWTyangAmatPanjangDanSulitDitebak123');
     }
     return 'dev_secret_ganti_di_production';
   })(),
