@@ -21,17 +21,16 @@ Object.values(DB_FILES).forEach(f => {
 });
 
 if (fs.readFileSync(DB_FILES.settings, 'utf8') === '[]') {
-    fs.writeFileSync(DB_FILES.settings, JSON.stringify({ 
-        web_apk_limit: 5, web_ard_limit: 5, web_ai_limit: 10, web_dl_limit: 10 
+    fs.writeFileSync(DB_FILES.settings, JSON.stringify({
+        web_apk_limit: 5,
+        web_ard_limit: 5,
+        web_dl_limit: 10
     }, null, 2));
 }
 
 function readDB(name) {
-    try {
-        return JSON.parse(fs.readFileSync(DB_FILES[name], 'utf8'));
-    } catch(e) {
-        return [];
-    }
+    try { return JSON.parse(fs.readFileSync(DB_FILES[name], 'utf8')); }
+    catch(e) { return name === 'settings' ? {} : []; }
 }
 
 function writeDB(name, data) {
@@ -39,7 +38,6 @@ function writeDB(name, data) {
 }
 
 const db = {
-    // USERS
     findUser: (query) => {
         const users = readDB('users');
         return users.find(u => {
@@ -54,30 +52,32 @@ const db = {
     createUser: (data) => {
         const users = readDB('users');
         const newUser = {
-            id: uuidv4(),
+            id: data.id || uuidv4(),
             username: data.username,
             email: data.email,
             password: data.password,
             phone: data.phone || '',
             role: data.role || 'free',
-            status: 'active',
-            limit: data.limit || 5,
+            status: data.status || 'active',
+            limit: data.limit !== undefined ? data.limit : 5,
             dailyUsed: 0,
             lastUsedDate: null,
-            totalApk: 0,
+            limitResetAt: null,
+            totalApk: data.totalApk || 0,
             totalArd: 0,
-            isReseller: false,
-            isBuilder: false,
+            isReseller: data.isReseller || false,
+            isBuilder: data.isBuilder || false,
+            isDeveloper: data.isDeveloper || false,
             isAdmin: data.isAdmin || false,
-            proExpiry: null,
-            proExpiryDate: null,
+            isPro: data.isPro || false,
+            isPromax: data.isPromax || false,
+            proExpiry: data.proExpiry || null,
+            proExpiryDate: data.proExpiryDate || null,
             apiKey: data.apiKey || null,
             apiUsedToday: 0,
             apiLastUsedDate: null,
             totalApiBuilds: 0,
-            aiUsed: 0,
-            aiLimitResetAt: null,
-            createdAt: new Date().toISOString()
+            createdAt: data.createdAt || new Date().toISOString()
         };
         users.push(newUser);
         writeDB('users', users);
@@ -92,7 +92,6 @@ const db = {
         return users[idx];
     },
 
-    // PAYMENTS
     getPayments: () => readDB('payments'),
     createPayment: (data) => {
         const payments = readDB('payments');
@@ -110,7 +109,6 @@ const db = {
         return payments[idx];
     },
 
-    // BUILDS
     getBuilds: (userId) => {
         const builds = readDB('builds');
         return userId ? builds.filter(b => b.userId === userId) : builds;
@@ -123,20 +121,20 @@ const db = {
         writeDB('builds', builds);
         return build;
     },
-    deleteBuild: (buildId, userId) => {
+    deleteBuild: (buildId) => {
         const builds = readDB('builds');
-        const idx = builds.findIndex(b => b.buildId === buildId && b.userId === userId);
+        const idx = builds.findIndex(b => b.buildId === buildId || b.id === buildId);
         if (idx === -1) return false;
         builds.splice(idx, 1);
         writeDB('builds', builds);
         return true;
     },
 
-    // CHATS
     getChats: (userId) => {
         const chats = readDB('chats');
         return userId ? chats.filter(c => c.userId === userId) : chats;
     },
+    getAllChats: () => readDB('chats'),
     createChat: (data) => {
         const chats = readDB('chats');
         const chat = { id: uuidv4(), ...data, createdAt: new Date().toISOString() };
@@ -158,7 +156,6 @@ const db = {
         return true;
     },
 
-    // DEPLOYS
     getDeploys: (userId) => {
         const deploys = readDB('deploys');
         return userId ? deploys.filter(d => d.userId === userId) : deploys;
@@ -179,7 +176,6 @@ const db = {
         return true;
     },
 
-    // SETTINGS
     getSettings: () => readDB('settings'),
     updateSettings: (key, value) => {
         const settings = readDB('settings');
@@ -188,7 +184,6 @@ const db = {
         return settings;
     },
 
-    // ANALYSIS (Bedah APK)
     getAnalysis: (userId) => {
         const analysis = readDB('analysis');
         return userId ? analysis.filter(a => a.userId === userId) : analysis;

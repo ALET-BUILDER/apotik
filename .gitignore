@@ -1,0 +1,25 @@
+# ===== SECRETS & ENV =====
+.env
+.env.local
+.env.production
+*.env
+
+# ===== DATA & UPLOADS (jangan push ke GitHub) =====
+data/
+uploads/
+
+# ===== NODE =====
+node_modules/
+npm-debug.log*
+
+# ===== OS =====
+.DS_Store
+Thumbs.db
+
+# ===== LOGS =====
+*.log
+logs/
+
+# ===== FIREBASE (tidak digunakan lagi) =====
+serviceAccountKey.json
+firebase-adminsdk*.json

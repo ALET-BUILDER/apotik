@@ -1,0 +1,1039 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1"/>
+<title>AXKA Builder — Kontrol Panel</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23dc2626'/%3E%3Ctext x='50%25' y='56%25' dominant-baseline='middle' text-anchor='middle' font-family='Arial' font-weight='800' font-size='12' fill='white'%3EADM%3C/text%3E%3C/svg%3E"/>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#050508;--bg2:#08080f;--bg3:#0c0c16;--card:#0e0e1a;--card2:#141425;
+  --border:rgba(255,255,255,.06);--border2:rgba(255,255,255,.1);
+  --red:#ef4444;--red2:#dc2626;--red3:#f87171;
+  --green:#10b981;--amber:#f59e0b;--blue:#3b82f6;--cyan:#06b6d4;--purple:#8b5cf6;
+  --t1:#f4f4ff;--t2:#8888aa;--t3:#3d3d5c;
+  --r:14px;--r2:10px;--r3:7px;
+  --font:'Space Grotesk',system-ui,sans-serif;
+  --mono:'JetBrains Mono',monospace;
+}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--t1);font-family:var(--font);min-height:100vh;overflow-x:hidden;line-height:1.5}
+::-webkit-scrollbar{width:4px;height:4px}
+::-webkit-scrollbar-track{background:var(--bg2)}
+::-webkit-scrollbar-thumb{background:rgba(239,68,68,.5);border-radius:2px}
+.bg-grid{position:fixed;inset:0;pointer-events:none;z-index:0;
+  background-image:linear-gradient(rgba(239,68,68,.03) 1px,transparent 1px),linear-gradient(90deg,rgba(239,68,68,.03) 1px,transparent 1px);
+  background-size:32px 32px}
+.bg-glow{position:fixed;top:-100px;left:50%;transform:translateX(-50%);width:800px;height:400px;
+  background:radial-gradient(ellipse,rgba(239,68,68,.08) 0%,transparent 70%);pointer-events:none;z-index:0}
+#loginScreen{position:fixed;inset:0;z-index:9999;background:var(--bg);display:flex;align-items:center;justify-content:center}
+.login-box{position:relative;z-index:1;background:var(--card);border:1px solid rgba(239,68,68,.3);border-radius:20px;padding:40px;width:360px;box-shadow:0 0 80px rgba(239,68,68,.12)}
+.login-logo{display:flex;align-items:center;justify-content:center;gap:12px;margin-bottom:28px}
+.login-logo-icon{width:48px;height:48px;background:linear-gradient(135deg,#dc2626,#7c3aed);border-radius:14px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:1.1rem;color:#fff}
+.login-logo-text{font-size:1.25rem;font-weight:700;letter-spacing:-.02em}
+.login-logo-sub{font-size:.7rem;color:var(--t2);letter-spacing:.1em;text-transform:uppercase;margin-top:2px}
+.login-title{font-size:1.4rem;font-weight:700;text-align:center;margin-bottom:6px}
+.login-sub{font-size:.78rem;color:var(--t2);text-align:center;margin-bottom:24px}
+.login-field{margin-bottom:16px}
+.login-field label{display:block;font-size:.7rem;font-weight:600;color:var(--t2);margin-bottom:6px;letter-spacing:.08em;text-transform:uppercase}
+.login-field input{width:100%;padding:10px 14px;background:var(--bg3);border:1px solid var(--border2);border-radius:8px;color:var(--t1);font-family:var(--font);font-size:.85rem;outline:none;transition:border-color .15s}
+.login-field input:focus{border-color:var(--red)}
+.login-btn{width:100%;padding:11px;background:linear-gradient(135deg,#dc2626,#991b1b);border:none;border-radius:8px;color:#fff;font-family:var(--font);font-size:.85rem;font-weight:600;cursor:pointer;transition:all .15s}
+.login-btn:hover{transform:translateY(-1px);box-shadow:0 6px 24px rgba(239,68,68,.3)}
+.login-err{background:rgba(239,68,68,.1);border:1px solid rgba(239,68,68,.3);border-radius:7px;padding:8px 12px;font-size:.75rem;color:#fca5a5;margin-top:10px;display:none}
+.sidebar{position:fixed;left:0;top:0;bottom:0;width:240px;background:rgba(8,8,15,.96);border-right:1px solid var(--border);backdrop-filter:blur(20px);display:flex;flex-direction:column;z-index:100;transition:transform .3s}
+.sidebar-head{padding:20px 16px 16px;border-bottom:1px solid var(--border)}
+.sidebar-logo{display:flex;align-items:center;gap:10px}
+.s-logo-icon{width:34px;height:34px;background:linear-gradient(135deg,#dc2626,#7c3aed);border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:.75rem;font-weight:800;color:#fff}
+.s-logo-text{font-size:1rem;font-weight:700;letter-spacing:-.02em}
+.s-logo-badge{font-size:.55rem;color:var(--red3);font-weight:600;letter-spacing:.1em;text-transform:uppercase;background:rgba(239,68,68,.1);border:1px solid rgba(239,68,68,.2);border-radius:4px;padding:1px 5px;margin-top:2px}
+.sidebar-nav{flex:1;padding:12px 10px;overflow-y:auto;display:flex;flex-direction:column;gap:2px}
+.nav-sec{font-size:.58rem;color:var(--t3);font-weight:700;letter-spacing:.14em;text-transform:uppercase;padding:10px 8px 5px}
+.nav-item{display:flex;align-items:center;gap:9px;padding:8px 10px;border-radius:7px;cursor:pointer;color:var(--t2);font-size:.78rem;font-weight:500;border:none;background:transparent;width:100%;text-align:left;transition:all .15s;position:relative}
+.nav-item:hover{background:rgba(239,68,68,.08);color:var(--t1)}
+.nav-item.active{background:rgba(239,68,68,.15);color:var(--red3)}
+.nav-item.active::before{content:'';position:absolute;left:0;top:25%;bottom:25%;width:2px;background:var(--red);border-radius:0 2px 2px 0}
+.nav-item svg{width:15px;height:15px;flex-shrink:0;opacity:.7}
+.nav-item.active svg{opacity:1}
+.nav-badge{background:var(--red);color:#fff;font-size:.55rem;font-weight:800;padding:1px 5px;border-radius:100px;margin-left:auto}
+.sidebar-foot{padding:12px 10px;border-top:1px solid var(--border)}
+.admin-tag{display:flex;align-items:center;gap:8px;padding:8px 10px;background:rgba(239,68,68,.06);border:1px solid rgba(239,68,68,.15);border-radius:8px;font-size:.72rem;color:var(--red3)}
+.admin-tag svg{width:13px;height:13px}
+.main{margin-left:240px;flex:1;padding:28px;min-height:100vh;position:relative;z-index:1}
+.panel{display:none;animation:fadeUp .2s ease}
+.panel.active{display:block}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.page-header{margin-bottom:24px;display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.page-title{font-size:1.4rem;font-weight:700;letter-spacing:-.02em}
+.page-sub{font-size:.78rem;color:var(--t2);margin-top:3px}
+.stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;margin-bottom:24px}
+.stat-card{background:var(--card);border:1px solid var(--border);border-radius:var(--r2);padding:16px;transition:border-color .2s}
+.stat-card:hover{border-color:var(--border2)}
+.stat-label{font-size:.65rem;font-weight:600;color:var(--t3);text-transform:uppercase;letter-spacing:.1em;margin-bottom:8px}
+.stat-val{font-size:1.8rem;font-weight:700;line-height:1}
+.stat-sub{font-size:.65rem;color:var(--t2);margin-top:4px}
+.stat-card.red .stat-val{color:var(--red3)}
+.stat-card.green .stat-val{color:var(--green)}
+.stat-card.amber .stat-val{color:var(--amber)}
+.stat-card.blue .stat-val{color:var(--blue)}
+.stat-card.purple .stat-val{color:var(--purple)}
+.stat-card.cyan .stat-val{color:var(--cyan)}
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:20px;margin-bottom:16px;transition:border-color .2s}
+.card:hover{border-color:var(--border2)}
+.card-header{display:flex;align-items:center;gap:12px;margin-bottom:18px}
+.card-icon{width:32px;height:32px;background:rgba(239,68,68,.12);border:1px solid rgba(239,68,68,.2);border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.card-icon svg{width:15px;height:15px;color:var(--red3)}
+.card-title{font-size:.88rem;font-weight:700}
+.card-sub{font-size:.68rem;color:var(--t2);margin-top:2px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:8px 16px;border:none;border-radius:7px;font-family:var(--font);font-size:.75rem;font-weight:600;cursor:pointer;transition:all .15s;white-space:nowrap}
+.btn svg{width:13px;height:13px;flex-shrink:0}
+.btn-primary{background:linear-gradient(135deg,#dc2626,#991b1b);color:#fff;box-shadow:0 3px 14px rgba(239,68,68,.2)}
+.btn-primary:hover{transform:translateY(-1px);box-shadow:0 5px 20px rgba(239,68,68,.3)}
+.btn-secondary{background:var(--bg3);color:var(--t2);border:1px solid var(--border2)}
+.btn-secondary:hover{background:var(--card2);color:var(--t1)}
+.btn-ghost{background:transparent;color:var(--t2);border:1px solid var(--border)}
+.btn-ghost:hover{background:var(--bg3);color:var(--t1)}
+.btn-success{background:linear-gradient(135deg,var(--green),#059669);color:#fff}
+.btn-danger{background:linear-gradient(135deg,var(--red),#dc2626);color:#fff}
+.btn-amber{background:linear-gradient(135deg,var(--amber),#d97706);color:#fff}
+.btn-purple{background:linear-gradient(135deg,var(--purple),#7c3aed);color:#fff}
+.btn-cyan{background:linear-gradient(135deg,var(--cyan),#0891b2);color:#fff}
+.btn-sm{padding:6px 12px;font-size:.7rem}
+.btn-xs{padding:3px 8px;font-size:.65rem}
+.btn-full{width:100%;justify-content:center;padding:10px}
+.btn:disabled{opacity:.35;cursor:not-allowed;transform:none!important}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+th{text-align:left;font-size:.62rem;font-weight:700;color:var(--t3);text-transform:uppercase;letter-spacing:.1em;padding:8px 12px;border-bottom:1px solid var(--border)}
+td{padding:10px 12px;font-size:.77rem;border-bottom:1px solid rgba(255,255,255,.04);vertical-align:middle}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:rgba(239,68,68,.025)}
+.badge{display:inline-flex;align-items:center;gap:3px;padding:2px 7px;border-radius:100px;font-size:.62rem;font-weight:700}
+.badge-free{background:rgba(255,255,255,.08);color:var(--t3)}
+.badge-pro{background:rgba(16,185,129,.15);color:var(--green)}
+.badge-promax{background:rgba(139,92,246,.2);color:var(--purple)}
+.badge-admin{background:rgba(239,68,68,.2);color:var(--red3)}
+.badge-builder{background:rgba(6,182,212,.15);color:var(--cyan)}
+.badge-banned{background:rgba(239,68,68,.15);color:var(--red3)}
+.badge-pending{background:rgba(245,158,11,.15);color:var(--amber)}
+.badge-approved{background:rgba(16,185,129,.15);color:var(--green)}
+.badge-rejected{background:rgba(239,68,68,.15);color:var(--red3)}
+.badge-active{background:rgba(16,185,129,.1);color:var(--green)}
+.status-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0}
+.dot-on{background:var(--green);box-shadow:0 0 5px var(--green);animation:dotPulse 2s ease infinite}
+.dot-off{background:var(--red)}
+@keyframes dotPulse{0%,100%{opacity:1}50%{opacity:.5}}
+.fg{margin-bottom:14px}
+.fg:last-child{margin-bottom:0}
+.fg label{display:block;font-size:.68rem;font-weight:600;color:var(--t2);margin-bottom:5px;letter-spacing:.06em;text-transform:uppercase}
+input,select,textarea{width:100%;padding:8px 12px;background:var(--bg3);border:1px solid var(--border2);color:var(--t1);font-family:var(--font);font-size:.8rem;border-radius:7px;outline:none;transition:border-color .15s}
+input:focus,select:focus,textarea:focus{border-color:var(--red);box-shadow:0 0 0 3px rgba(239,68,68,.08)}
+input::placeholder,textarea::placeholder{color:var(--t3)}
+select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 24 24' fill='none' stroke='%233d3d5c' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center;padding-right:30px;appearance:none}
+select option{background:var(--bg3)}
+textarea{resize:vertical;min-height:80px;line-height:1.5}
+.alert{display:flex;gap:8px;padding:10px 12px;border-radius:7px;font-size:.75rem;line-height:1.5}
+.alert-success{background:rgba(16,185,129,.08);border:1px solid rgba(16,185,129,.2);color:#6ee7b7}
+.alert-error{background:rgba(239,68,68,.08);border:1px solid rgba(239,68,68,.2);color:#fca5a5}
+.alert-info{background:rgba(59,130,246,.08);border:1px solid rgba(59,130,246,.2);color:#93c5fd}
+.alert-warn{background:rgba(245,158,11,.08);border:1px solid rgba(245,158,11,.2);color:#fcd34d}
+.chat-wrap{background:var(--bg3);border:1px solid var(--border);border-radius:var(--r2);overflow:hidden;display:flex;flex-direction:column;height:400px}
+.chat-msgs{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:8px}
+.chat-bottom{padding:10px 12px;border-top:1px solid var(--border);display:flex;gap:8px}
+.chat-bottom input{flex:1;margin:0}
+.chat-send-btn{background:linear-gradient(135deg,#dc2626,#991b1b);border:none;border-radius:7px;width:34px;height:34px;display:flex;align-items:center;justify-content:center;cursor:pointer;color:#fff;flex-shrink:0}
+.msg{max-width:80%;padding:9px 12px;border-radius:10px;font-size:.78rem;line-height:1.5}
+.msg.user-msg{background:rgba(255,255,255,.05);border:1px solid var(--border);margin-right:auto}
+.msg.admin-msg{background:rgba(239,68,68,.15);border:1px solid rgba(239,68,68,.2);margin-left:auto}
+.msg-sender{font-size:.65rem;font-weight:600;color:var(--t2);margin-bottom:3px}
+.msg-time{font-size:.6rem;color:var(--t3);margin-top:4px}
+.chat-user-item{display:flex;align-items:center;justify-content:space-between;padding:9px 12px;background:var(--bg3);border:1px solid var(--border);border-radius:7px;cursor:pointer;margin-bottom:5px;transition:all .15s}
+.chat-user-item:hover,.chat-user-item.active{border-color:var(--red);background:rgba(239,68,68,.06)}
+.chat-user-name{font-weight:600;font-size:.78rem}
+.chat-user-preview{font-size:.65rem;color:var(--t2);margin-top:2px}
+.unread-badge{background:var(--red);color:#fff;font-size:.55rem;font-weight:800;padding:1px 5px;border-radius:100px}
+#toast{position:fixed;bottom:24px;right:24px;z-index:9999;display:flex;align-items:center;gap:8px;padding:11px 18px;border-radius:10px;font-size:.78rem;font-weight:600;transform:translateY(80px);opacity:0;transition:all .3s cubic-bezier(.4,0,.2,1);max-width:320px;pointer-events:none}
+#toast.show{transform:translateY(0);opacity:1}
+#toast.t-ok{background:#064e3b;border:1px solid var(--green);color:#6ee7b7}
+#toast.t-err{background:#450a0a;border:1px solid var(--red);color:#fca5a5}
+#toast.t-warn{background:#451a03;border:1px solid var(--amber);color:#fcd34d}
+.rt-pulse{display:inline-flex;align-items:center;gap:5px;font-size:.65rem;color:var(--green)}
+.rt-dot{width:6px;height:6px;background:var(--green);border-radius:50%;animation:pulse 1.5s ease infinite}
+@keyframes pulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.4);opacity:.5}}
+.proof-thumb{max-width:80px;max-height:60px;border-radius:5px;cursor:pointer;border:1px solid var(--border);object-fit:cover}
+.monitor-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:10px;margin-bottom:14px}
+.monitor-item{background:var(--bg2);border:1px solid var(--border);border-radius:9px;padding:10px;text-align:center}
+.monitor-label{font-size:.6rem;color:var(--t3);text-transform:uppercase;letter-spacing:.08em;margin-bottom:5px}
+.monitor-val{font-size:1.1rem;font-weight:700}
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:1000;display:none;align-items:center;justify-content:center;backdrop-filter:blur(4px)}
+.modal-overlay.open{display:flex}
+.modal{background:var(--card);border:1px solid rgba(239,68,68,.3);border-radius:16px;padding:28px;max-width:480px;width:90%;position:relative;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+.modal-close{position:absolute;top:14px;right:14px;background:transparent;border:none;color:var(--t2);cursor:pointer;font-size:1.1rem;line-height:1}
+.modal-title{font-size:1.1rem;font-weight:700;margin-bottom:16px}
+.role-pills{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.role-pill{padding:4px 12px;border-radius:100px;font-size:.7rem;font-weight:600;cursor:pointer;border:1px solid transparent;transition:all .15s}
+.role-pill.free{background:rgba(255,255,255,.06);color:var(--t3);border-color:var(--border)}
+.role-pill.pro{background:rgba(16,185,129,.1);color:var(--green);border-color:rgba(16,185,129,.2)}
+.role-pill.promax{background:rgba(139,92,246,.15);color:var(--purple);border-color:rgba(139,92,246,.25)}
+.role-pill.admin{background:rgba(239,68,68,.15);color:var(--red3);border-color:rgba(239,68,68,.25)}
+.role-pill:hover,.role-pill.selected{filter:brightness(1.3);border-color:currentColor}
+.topbar{display:none;position:fixed;top:0;left:0;right:0;height:54px;background:rgba(5,5,8,.9);backdrop-filter:blur(20px);border-bottom:1px solid var(--border);z-index:90;align-items:center;padding:0 14px;gap:10px}
+.menu-btn{background:transparent;border:1px solid var(--border2);border-radius:7px;width:34px;height:34px;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--t1)}
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:80;opacity:0;pointer-events:none;transition:opacity .3s}
+.overlay.show{opacity:1;pointer-events:all}
+@media(max-width:900px){
+  .sidebar{transform:translateX(-100%)}
+  .sidebar.open{transform:translateX(0)}
+  .main{margin-left:0;padding:16px;padding-top:70px}
+  .topbar{display:flex}
+  .g2,.g3{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<div class="bg-grid"></div>
+<div class="bg-glow"></div>
+
+<!-- LOGIN SCREEN -->
+<div id="loginScreen">
+  <div class="login-box">
+    <div class="login-logo">
+      <div class="login-logo-icon">AX</div>
+      <div>
+        <div class="login-logo-text">AXKA Builder</div>
+        <div class="login-logo-sub">Kontrol Panel Admin</div>
+      </div>
+    </div>
+    <div class="login-title">Admin Login</div>
+    <div class="login-sub">Masukkan admin key untuk mengakses panel kontrol</div>
+    <div class="login-field">
+      <label>Admin Key</label>
+      <input type="password" id="loginKey" placeholder="Masukkan admin key..." onkeydown="if(event.key==='Enter')doLogin()"/>
+    </div>
+    <button class="login-btn" onclick="doLogin()">🔐 Masuk ke Kontrol Panel</button>
+    <div class="login-err" id="loginErr">Admin key salah! Coba lagi.</div>
+  </div>
+</div>
+
+<!-- TOPBAR MOBILE -->
+<div class="topbar">
+  <button class="menu-btn" onclick="toggleSidebar()">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+  </button>
+  <div style="font-size:.9rem;font-weight:700">AXKA Kontrol</div>
+  <div class="rt-pulse" style="margin-left:auto"><div class="rt-dot" id="liveDot"></div>Live</div>
+</div>
+<div class="overlay" id="overlay" onclick="toggleSidebar()"></div>
+
+<!-- SIDEBAR -->
+<div class="sidebar" id="sidebar">
+  <div class="sidebar-head">
+    <div class="sidebar-logo">
+      <div class="s-logo-icon">AX</div>
+      <div>
+        <div class="s-logo-text">AXKA Kontrol</div>
+        <div class="s-logo-badge">Admin Panel</div>
+      </div>
+    </div>
+  </div>
+  <div class="sidebar-nav">
+    <div class="nav-sec">Dashboard</div>
+    <button class="nav-item active" onclick="goTab('dashboard')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+      Dashboard
+    </button>
+
+    <div class="nav-sec">Pengguna</div>
+    <button class="nav-item" onclick="goTab('users')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg>
+      Manajemen User
+    </button>
+
+    <div class="nav-sec">Transaksi</div>
+    <button class="nav-item" onclick="goTab('payments')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+      Verifikasi Pembayaran
+      <span class="nav-badge" id="navPayBadge" style="display:none">0</span>
+    </button>
+
+    <div class="nav-sec">Komunikasi</div>
+    <button class="nav-item" onclick="goTab('chat')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>
+      Chat User
+      <span class="nav-badge" id="navChatBadge" style="display:none">0</span>
+    </button>
+
+    <div class="nav-sec">Sistem</div>
+    <button class="nav-item" onclick="goTab('settings')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93a10 10 0 010 14.14M4.93 4.93a10 10 0 000 14.14"/></svg>
+      Pengaturan Limit
+    </button>
+    <button class="nav-item" onclick="goTab('qris')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h6M3 15h6M9 3v6M15 3v6M15 9h6M15 15h6M9 15v6"/></svg>
+      QRIS Settings
+    </button>
+
+    <div class="nav-sec">Data</div>
+    <button class="nav-item" onclick="goTab('builds')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+      History Build
+    </button>
+    <button class="nav-item" onclick="goTab('blocked')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></svg>
+      IP Terblokir
+    </button>
+  </div>
+  <div class="sidebar-foot">
+    <div class="admin-tag">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+      <div>
+        <div style="font-weight:700;font-size:.72rem">Admin Panel</div>
+        <div id="socketStatusText" style="font-size:.6rem;color:var(--t3)">Menghubungkan...</div>
+      </div>
+      <div class="status-dot dot-off" id="socketDot" style="margin-left:auto"></div>
+    </div>
+    <button class="btn btn-ghost btn-sm btn-full" style="margin-top:8px" onclick="doLogout()">Keluar</button>
+  </div>
+</div>
+
+<!-- MAIN CONTENT -->
+<main class="main" id="mainContent" style="display:none">
+
+<!-- DASHBOARD -->
+<section id="panel-dashboard" class="panel active">
+  <div class="page-header">
+    <div>
+      <div class="page-title">Dashboard</div>
+      <div class="page-sub">Ringkasan statistik real-time via Socket.IO</div>
+    </div>
+    <div style="display:flex;align-items:center;gap:8px">
+      <div class="rt-pulse"><div class="rt-dot"></div>Socket.IO Live</div>
+      <button class="btn btn-secondary btn-sm" onclick="loadDashboard()">↻ Refresh</button>
+    </div>
+  </div>
+  <div class="stats-grid">
+    <div class="stat-card blue"><div class="stat-label">Total User</div><div class="stat-val" id="statUsers">-</div><div class="stat-sub">Terdaftar</div></div>
+    <div class="stat-card green"><div class="stat-label">Build Hari Ini</div><div class="stat-val" id="statBuildToday">-</div><div class="stat-sub">APK dibangun</div></div>
+    <div class="stat-card cyan"><div class="stat-label">Total Build</div><div class="stat-val" id="statBuildTotal">-</div><div class="stat-sub">Sepanjang waktu</div></div>
+    <div class="stat-card amber"><div class="stat-label">Pembayaran Pending</div><div class="stat-val" id="statPayPending">-</div><div class="stat-sub">Perlu diverifikasi</div></div>
+    <div class="stat-card purple"><div class="stat-label">User Pro/Promax</div><div class="stat-val" id="statUsersPro">-</div><div class="stat-sub">Berlangganan</div></div>
+    <div class="stat-card red"><div class="stat-label">Pesan Belum Dibaca</div><div class="stat-val" id="statUnreadMsg">-</div><div class="stat-sub">Chat user</div></div>
+  </div>
+
+  <div class="g2">
+    <div class="card">
+      <div class="card-header">
+        <div class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg></div>
+        <div><div class="card-title">Server Monitor</div><div class="card-sub">CPU & Memory real-time</div></div>
+      </div>
+      <div class="monitor-grid" id="monitorGrid">
+        <div class="monitor-item"><div class="monitor-label">CPU</div><div class="monitor-val" id="monCpu">-</div></div>
+        <div class="monitor-item"><div class="monitor-label">RAM</div><div class="monitor-val" id="monRam">-</div></div>
+        <div class="monitor-item"><div class="monitor-label">Uptime</div><div class="monitor-val" id="monUptime">-</div></div>
+      </div>
+      <button class="btn btn-secondary btn-sm" onclick="loadMonitor()">↻ Refresh Monitor</button>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></div>
+        <div><div class="card-title">User Terbaru</div><div class="card-sub">Pendaftar baru</div></div>
+      </div>
+      <div id="recentUsersList" style="font-size:.76rem;color:var(--t2)">Memuat...</div>
+    </div>
+  </div>
+</section>
+
+<!-- USERS -->
+<section id="panel-users" class="panel">
+  <div class="page-header">
+    <div><div class="page-title">Manajemen User</div><div class="page-sub">Kelola semua pengguna</div></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <input type="text" id="userSearch" placeholder="Cari username/email..." style="width:200px;margin:0" oninput="filterUsers()"/>
+      <button class="btn btn-secondary btn-sm" onclick="loadUsers()">↻ Refresh</button>
+    </div>
+  </div>
+  <div class="card">
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>User</th><th>Email</th><th>Role</th><th>Status</th><th>Build</th><th>Aksi</th></tr></thead>
+        <tbody id="usersTable"><tr><td colspan="6" style="text-align:center;color:var(--t3)">Memuat...</td></tr></tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- PAYMENTS -->
+<section id="panel-payments" class="panel">
+  <div class="page-header">
+    <div><div class="page-title">Verifikasi Pembayaran</div><div class="page-sub">Approve atau tolak pembayaran user</div></div>
+    <button class="btn btn-secondary btn-sm" onclick="loadPayments()">↻ Refresh</button>
+  </div>
+  <div class="card">
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>User</th><th>Plan</th><th>Metode</th><th>Bukti</th><th>Status</th><th>Tanggal</th><th>Aksi</th></tr></thead>
+        <tbody id="paymentsTable"><tr><td colspan="7" style="text-align:center;color:var(--t3)">Memuat...</td></tr></tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- CHAT -->
+<section id="panel-chat" class="panel">
+  <div class="page-header">
+    <div><div class="page-title">Chat User</div><div class="page-sub">Pesan masuk dari pengguna</div></div>
+    <button class="btn btn-secondary btn-sm" onclick="loadChatUsers()">↻ Refresh</button>
+  </div>
+  <div class="g2">
+    <div class="card" style="max-height:600px;overflow-y:auto">
+      <div class="card-header"><div class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></div><div><div class="card-title">Daftar User</div><div class="card-sub">Klik untuk buka chat</div></div></div>
+      <div id="chatUserList"><div style="color:var(--t3);font-size:.76rem">Memuat...</div></div>
+    </div>
+    <div class="card">
+      <div class="card-header"><div class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg></div><div><div class="card-title" id="chatUserTitle">Pilih User</div><div class="card-sub" id="chatUserSub">Klik nama user di sebelah kiri</div></div></div>
+      <div class="chat-wrap">
+        <div class="chat-msgs" id="adminChatMsgs"><div class="msg user-msg" style="font-style:italic;opacity:.4">Pilih user untuk memulai chat.</div></div>
+        <div class="chat-bottom">
+          <input type="text" id="adminChatInput" placeholder="Tulis pesan..." onkeydown="if(event.key==='Enter')sendAdminMsg()"/>
+          <button class="chat-send-btn" onclick="sendAdminMsg()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg></button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SETTINGS -->
+<section id="panel-settings" class="panel">
+  <div class="page-header"><div><div class="page-title">Pengaturan Sistem</div><div class="page-sub">Konfigurasi limit penggunaan</div></div></div>
+  <div class="card">
+    <div class="card-header">
+      <div class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93a10 10 0 010 14.14M4.93 4.93a10 10 0 000 14.14"/></svg></div>
+      <div><div class="card-title">Batas Penggunaan (User Free)</div><div class="card-sub">0 = unlimited</div></div>
+    </div>
+    <div class="g2">
+      <div class="fg">
+        <label>Limit APK Builder (/3jam)</label>
+        <input type="number" id="cfg_web_apk_limit" value="5" min="0"/>
+      </div>
+      <div class="fg">
+        <label>Limit Arduino (/3jam)</label>
+        <input type="number" id="cfg_web_ard_limit" value="5" min="0"/>
+      </div>
+      <div class="fg">
+        <label>Limit Downloader (/3jam)</label>
+        <input type="number" id="cfg_web_dl_limit" value="10" min="0"/>
+      </div>
+    </div>
+    <button class="btn btn-primary" onclick="saveSettings()">💾 Simpan Pengaturan</button>
+    <div id="settingsMsg" style="margin-top:12px;display:none"></div>
+  </div>
+</section>
+
+<!-- QRIS SETTINGS -->
+<section id="panel-qris" class="panel">
+  <div class="page-header"><div><div class="page-title">QRIS Payment Settings</div><div class="page-sub">Upload dan kelola QRIS code untuk pembayaran</div></div></div>
+  <div class="card" style="max-width:480px">
+    <div class="card-header">
+      <div class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h6M3 15h6M9 3v6M15 3v6M15 9h6M15 15h6M9 15v6"/></svg></div>
+      <div><div class="card-title">Upload QRIS Code</div><div class="card-sub">PNG atau JPG</div></div>
+    </div>
+    <div class="fg">
+      <label>Pilih File QRIS</label>
+      <input type="file" accept="image/*" id="qrisInput" onchange="handleQrisFile(this)"/>
+    </div>
+    <div id="qrisPreview" style="display:none;text-align:center;margin:12px 0">
+      <img id="qrisPreviewImg" style="max-width:200px;border:1px solid var(--border);border-radius:8px"/>
+    </div>
+    <div style="display:flex;gap:8px;margin-top:8px">
+      <button class="btn btn-primary" onclick="saveQris()">💾 Simpan QRIS</button>
+      <button class="btn btn-danger" onclick="deleteQris()">🗑️ Hapus</button>
+    </div>
+    <div id="qrisMsg" style="margin-top:12px;display:none"></div>
+  </div>
+</section>
+
+<!-- HISTORY BUILD -->
+<section id="panel-builds" class="panel">
+  <div class="page-header">
+    <div><div class="page-title">History Build</div><div class="page-sub" id="buildsSubtitle">Semua riwayat build APK</div></div>
+    <button class="btn btn-secondary btn-sm" onclick="loadBuildsHistory()">↻ Refresh</button>
+  </div>
+  <div class="card" style="margin-bottom:16px">
+    <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+      <input type="text" id="buildSearch" placeholder="Cari appName / user..." style="flex:1;min-width:150px;margin:0" oninput="filterBuilds()"/>
+      <select id="buildStatusFilter" style="width:130px;margin:0" onchange="filterBuilds()">
+        <option value="">Semua Status</option>
+        <option value="success">Success</option>
+        <option value="processing">Processing</option>
+        <option value="failed">Failed</option>
+      </select>
+    </div>
+  </div>
+  <div class="card">
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>App</th><th>User</th><th>Sumber</th><th>Status</th><th>Tanggal</th><th>Download</th></tr></thead>
+        <tbody id="buildsTable"><tr><td colspan="6" style="text-align:center;color:var(--t3)">Memuat...</td></tr></tbody>
+      </table>
+    </div>
+    <div id="buildsPagination" style="display:flex;gap:6px;flex-wrap:wrap;margin-top:14px"></div>
+  </div>
+</section>
+
+<!-- IP TERBLOKIR -->
+<section id="panel-blocked" class="panel">
+  <div class="page-header">
+    <div><div class="page-title">IP Terblokir</div><div class="page-sub">Manajemen IP yang diblokir oleh sistem</div></div>
+    <div style="display:flex;gap:8px">
+      <button class="btn btn-secondary btn-sm" onclick="loadBlockedIPs()">↻ Refresh</button>
+      <button class="btn btn-danger btn-sm" onclick="unblockAllIPs()">🔓 Buka Semua</button>
+    </div>
+  </div>
+  <div class="card">
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>IP Address</th><th>DDoS Score</th><th>Aksi</th></tr></thead>
+        <tbody id="blockedTable"><tr><td colspan="3" style="text-align:center;color:var(--t3)">Memuat...</td></tr></tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<!-- MODALS -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <div class="modal-title" id="modalTitle">Modal</div>
+    <div id="modalBody"></div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="rejectModal">
+  <div class="modal">
+    <button class="modal-close" onclick="document.getElementById('rejectModal').classList.remove('open')">✕</button>
+    <div class="modal-title">Tolak Pembayaran</div>
+    <div class="fg"><label>Alasan Penolakan</label>
+      <textarea id="rejectReasonInput" placeholder="Contoh: Bukti transfer tidak jelas, nominal tidak sesuai..."></textarea>
+    </div>
+    <div style="display:flex;gap:8px;margin-top:12px">
+      <button class="btn btn-danger btn-full" onclick="confirmReject()">❌ Tolak Pembayaran</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+// ===== CONFIG =====
+const API = '';  // kosong = relative URL (same server)
+var ADMIN_USER = '';
+var adminJwt = '';
+var isLoggedIn = false;
+var activeChat = { userId: null, username: null };
+var _rejectPaymentId = null;
+var _allUsers = [], _allBuilds = [], _buildsPage = 1, _buildsPerPage = 20;
+
+// ===== HELPERS =====
+function setText(id, val) { var el = document.getElementById(id); if(el) el.textContent = val; }
+function esc(s) { return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function delay(ms) { return new Promise(r => setTimeout(r, ms)); }
+function fmtDate(d) { if(!d) return '-'; try { return new Date(d).toLocaleString('id-ID',{day:'2-digit',month:'2-digit',year:'2-digit',hour:'2-digit',minute:'2-digit'}); } catch(e){ return d; } }
+
+function toast(msg, type) {
+  var t = document.getElementById('toast');
+  t.className = 'show t-' + (type==='ok'?'ok':type==='err'?'err':'warn');
+  t.innerHTML = msg;
+  if(window._toastTimer) clearTimeout(window._toastTimer);
+  window._toastTimer = setTimeout(() => { t.className = ''; }, 3000);
+}
+
+// ===== AUTH HEADER =====
+function authHeader() { return { 'Authorization': 'Bearer ' + adminJwt, 'Content-Type': 'application/json' }; }
+
+async function apiFetch(url, opts) {
+  opts = opts || {};
+  opts.headers = Object.assign({}, authHeader(), opts.headers || {});
+  for (var i = 0; i < 2; i++) {
+    try {
+      var res = await fetch(API + url, opts);
+      var data = await res.json();
+      return data;
+    } catch(e) {
+      if(i < 1) await delay(1000);
+    }
+  }
+  return { success: false, error: 'Network error' };
+}
+
+// ===== LOGIN =====
+async function doLogin() {
+  var key = document.getElementById('loginKey').value.trim();
+  if (!key) return;
+  document.getElementById('loginErr').style.display = 'none';
+  try {
+    var res = await fetch(API + '/api/admin/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ password: key })
+    });
+    var data = await res.json();
+    if (data.success && data.token) {
+      adminJwt = data.token;
+      ADMIN_USER = 'admin';
+      sessionStorage.setItem('axkaAdminJwt', adminJwt);
+      isLoggedIn = true;
+      document.getElementById('loginScreen').style.display = 'none';
+      document.getElementById('mainContent').style.display = 'block';
+      document.dispatchEvent(new CustomEvent('axkaAdminLoggedIn'));
+      initApp();
+    } else {
+      document.getElementById('loginErr').style.display = 'block';
+      document.getElementById('loginErr').textContent = data.error || 'Admin key salah!';
+    }
+  } catch(e) {
+    document.getElementById('loginErr').style.display = 'block';
+    document.getElementById('loginErr').textContent = 'Gagal terhubung ke server.';
+  }
+}
+
+async function checkExistingSession() {
+  var jwt = sessionStorage.getItem('axkaAdminJwt');
+  if (!jwt) return;
+  try {
+    var res = await fetch(API + '/api/user/profile', { headers: { 'Authorization': 'Bearer ' + jwt } });
+    var data = await res.json();
+    if (data.success && data.user && (data.user.isAdmin || data.user.role === 'admin')) {
+      adminJwt = jwt;
+      isLoggedIn = true;
+      document.getElementById('loginScreen').style.display = 'none';
+      document.getElementById('mainContent').style.display = 'block';
+      document.dispatchEvent(new CustomEvent('axkaAdminLoggedIn'));
+      initApp();
+    }
+  } catch(e) {}
+}
+
+function doLogout() {
+  sessionStorage.removeItem('axkaAdminJwt');
+  adminJwt = ''; isLoggedIn = false;
+  document.getElementById('loginScreen').style.display = 'flex';
+  document.getElementById('mainContent').style.display = 'none';
+  if (window._adminSocket) { window._adminSocket.disconnect(); window._adminSocket = null; }
+}
+
+// ===== INIT =====
+async function initApp() {
+  await loadDashboard();
+  await delay(200);
+  await loadUsers();
+  await delay(200);
+  await loadPayments();
+  await delay(200);
+  await loadChatUsers();
+  await delay(200);
+  await loadSettings();
+  if (window._adminSocket) initSocketIO();
+}
+
+// ===== NAVIGATION =====
+function goTab(tab) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  var panel = document.getElementById('panel-' + tab);
+  if (panel) panel.classList.add('active');
+  var btn = document.querySelector('[onclick="goTab(\'' + tab + '\')"]');
+  if (btn) btn.classList.add('active');
+  document.getElementById('sidebar').classList.remove('open');
+  document.getElementById('overlay').classList.remove('show');
+  if (tab === 'builds') loadBuildsHistory();
+  if (tab === 'blocked') loadBlockedIPs();
+  if (tab === 'settings') loadSettings();
+}
+
+function toggleSidebar() {
+  document.getElementById('sidebar').classList.toggle('open');
+  document.getElementById('overlay').classList.toggle('show');
+}
+
+// ===== DASHBOARD =====
+async function loadDashboard() {
+  var data = await apiFetch('/api/admin/stats');
+  if (!data.success) return;
+  setText('statUsers', data.totalUsers || 0);
+  setText('statBuildToday', data.todayBuilds || 0);
+  setText('statBuildTotal', data.totalBuilds || 0);
+  setText('statPayPending', data.pendingPayments || 0);
+  setText('statUsersPro', (data.proUsers || 0) + (data.promaxUsers || 0));
+  setText('statUnreadMsg', data.unreadMessages || 0);
+  var navBadge = document.getElementById('navPayBadge');
+  if (navBadge) { navBadge.textContent = data.pendingPayments || 0; navBadge.style.display = (data.pendingPayments > 0) ? 'inline-flex' : 'none'; }
+  loadMonitor();
+  loadRecentUsers();
+}
+
+async function loadMonitor() {
+  var data = await apiFetch('/api/admin/monitor');
+  if (!data.success) return;
+  setText('monCpu', (data.cpu?.usage || 0) + '%');
+  setText('monRam', (data.memory?.percent || 0) + '%');
+  var up = Math.floor((data.uptime || 0) / 3600);
+  setText('monUptime', up + 'j');
+}
+
+async function loadRecentUsers() {
+  var data = await apiFetch('/api/admin/users');
+  if (!data.success) return;
+  var users = (data.users || []).slice(-5).reverse();
+  var el = document.getElementById('recentUsersList');
+  if (!el) return;
+  if (!users.length) { el.innerHTML = '<div style="color:var(--t3)">Belum ada user</div>'; return; }
+  el.innerHTML = users.map(u => '<div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid var(--border)"><span style="font-weight:600">' + esc(u.username) + '</span><span class="badge badge-' + esc(u.role) + '">' + esc(u.role) + '</span></div>').join('');
+}
+
+// ===== USERS =====
+async function loadUsers() {
+  var data = await apiFetch('/api/admin/users');
+  if (!data.success) return;
+  _allUsers = data.users || [];
+  renderUsersTable(_allUsers);
+}
+
+function filterUsers() {
+  var q = document.getElementById('userSearch').value.toLowerCase();
+  renderUsersTable(_allUsers.filter(u => (u.username || '').toLowerCase().includes(q) || (u.email || '').toLowerCase().includes(q)));
+}
+
+function renderUsersTable(users) {
+  var tb = document.getElementById('usersTable');
+  if (!users.length) { tb.innerHTML = '<tr><td colspan="6" style="text-align:center;color:var(--t3)">Tidak ada user</td></tr>'; return; }
+  tb.innerHTML = users.map(u => {
+    var roleBadge = '<span class="badge badge-' + esc(u.role || 'free') + '">' + esc(u.role || 'free') + '</span>';
+    var statusBadge = '<span class="badge badge-' + (u.status === 'banned' ? 'banned' : 'active') + '">' + esc(u.status || 'active') + '</span>';
+    return '<tr>' +
+      '<td><div style="font-weight:600">' + esc(u.username) + '</div><div style="font-size:.65rem;color:var(--t3)">' + esc(u.id || '') + '</div></td>' +
+      '<td>' + esc(u.email || '-') + '</td>' +
+      '<td>' + roleBadge + '</td>' +
+      '<td>' + statusBadge + '</td>' +
+      '<td>' + (u.totalApk || 0) + '</td>' +
+      '<td><div style="display:flex;gap:4px;flex-wrap:wrap">' +
+        '<button class="btn btn-xs btn-secondary" onclick="openSetRole(\'' + esc(u.id) + '\',\'' + esc(u.username) + '\',\'' + esc(u.role) + '\')">Role</button>' +
+        '<button class="btn btn-xs ' + (u.status === 'banned' ? 'btn-success' : 'btn-danger') + '" onclick="toggleBan(\'' + esc(u.id) + '\')">' + (u.status === 'banned' ? 'Unban' : 'Ban') + '</button>' +
+        '<button class="btn btn-xs btn-danger" onclick="deleteUser(\'' + esc(u.id) + '\',\'' + esc(u.username) + '\')">Hapus</button>' +
+      '</div></td></tr>';
+  }).join('');
+}
+
+function openSetRole(userId, username, currentRole) {
+  document.getElementById('modalTitle').textContent = 'Set Role: ' + username;
+  var roles = ['free', 'pro', 'promax', 'builder', 'admin'];
+  document.getElementById('modalBody').innerHTML = '<div class="role-pills">' + roles.map(r => '<button class="role-pill ' + r + (r === currentRole ? ' selected' : '') + '" onclick="setRole(\'' + userId + '\',\'' + r + '\')">' + r + '</button>').join('') + '</div>' +
+    '<div style="margin-top:16px"><div class="fg"><label>Custom Limit</label><input type="number" id="customLimitInput" placeholder="Kosong = default role" style="width:150px"/></div>' +
+    '<button class="btn btn-primary btn-sm" style="margin-top:8px" onclick="setCustomLimit(\'' + userId + '\')">Set Limit</button></div>';
+  document.getElementById('modalOverlay').classList.add('open');
+}
+
+async function setRole(userId, role) {
+  var data = await apiFetch('/api/admin/set-role', { method: 'POST', body: JSON.stringify({ userId, role }) });
+  if (data.success) { toast('Role diupdate ke ' + role, 'ok'); loadUsers(); loadDashboard(); }
+  else toast(data.error || 'Gagal', 'err');
+}
+
+async function setCustomLimit(userId) {
+  var limit = document.getElementById('customLimitInput').value;
+  if (!limit) return;
+  var data = await apiFetch('/api/admin/set-limit', { method: 'POST', body: JSON.stringify({ userId, limit: parseInt(limit) }) });
+  if (data.success) { toast('Limit diset ke ' + limit, 'ok'); closeModal(); }
+  else toast(data.error || 'Gagal', 'err');
+}
+
+async function toggleBan(userId) {
+  var data = await apiFetch('/api/admin/toggle-ban', { method: 'POST', body: JSON.stringify({ userId }) });
+  if (data.success) { toast('Status user diubah: ' + data.newStatus, 'ok'); loadUsers(); loadDashboard(); }
+  else toast(data.error || 'Gagal', 'err');
+}
+
+async function deleteUser(userId, username) {
+  if (!confirm('Hapus user ' + username + '? Tidak bisa dibatalkan!')) return;
+  var data = await apiFetch('/api/admin/delete-user', { method: 'POST', body: JSON.stringify({ userId }) });
+  if (data.success) { toast('User dihapus', 'ok'); loadUsers(); loadDashboard(); }
+  else toast(data.error || 'Gagal', 'err');
+}
+
+// ===== PAYMENTS =====
+async function loadPayments() {
+  var data = await apiFetch('/api/admin/payments');
+  if (!data.success) return;
+  var payments = (data.payments || []).reverse();
+  var tb = document.getElementById('paymentsTable');
+  var navBadge = document.getElementById('navPayBadge');
+  var pending = payments.filter(p => p.status === 'pending').length;
+  if (navBadge) { navBadge.textContent = pending; navBadge.style.display = pending > 0 ? 'inline-flex' : 'none'; }
+  if (!payments.length) { tb.innerHTML = '<tr><td colspan="7" style="text-align:center;color:var(--t3)">Belum ada pembayaran</td></tr>'; return; }
+  tb.innerHTML = payments.map(p => {
+    var planBadge = p.planType === 'promax' ? 'badge-promax' : p.planType === 'pro' ? 'badge-pro' : 'badge-free';
+    var statusBadge = p.status === 'approved' ? 'badge-approved' : p.status === 'rejected' ? 'badge-rejected' : 'badge-pending';
+    var actions = p.status === 'pending' ?
+      '<button class="btn btn-xs btn-success" onclick="verifyPayment(\'' + esc(p.id) + '\',true)">✓ Approve</button> <button class="btn btn-xs btn-danger" onclick="openReject(\'' + esc(p.id) + '\')">✗ Tolak</button>' :
+      '<span style="font-size:.65rem;color:var(--t3)">' + (p.rejectReason || '-') + '</span>';
+    var proof = p.proofFile ? '<img src="/api/proof/' + esc(p.proofFile) + '" class="proof-thumb" onclick="window.open(\'/api/proof/' + esc(p.proofFile) + '\',\'_blank\')"/>' : '-';
+    return '<tr><td>' + esc(p.username || '-') + '</td><td><span class="badge ' + planBadge + '">' + esc(p.planType || '-') + '</span></td><td>' + esc(p.paymentMethod || '-') + '</td><td>' + proof + '</td><td><span class="badge ' + statusBadge + '">' + esc(p.status) + '</span></td><td style="font-size:.68rem;color:var(--t3)">' + fmtDate(p.createdAt) + '</td><td>' + actions + '</td></tr>';
+  }).join('');
+}
+
+async function verifyPayment(paymentId, approve) {
+  var data = await apiFetch('/api/admin/verify-payment', { method: 'POST', body: JSON.stringify({ paymentId, approve }) });
+  if (data.success) { toast(approve ? 'Pembayaran diapprove!' : 'Pembayaran ditolak', 'ok'); loadPayments(); loadDashboard(); }
+  else toast(data.error || 'Gagal', 'err');
+}
+
+function openReject(paymentId) {
+  _rejectPaymentId = paymentId;
+  document.getElementById('rejectReasonInput').value = '';
+  document.getElementById('rejectModal').classList.add('open');
+}
+
+async function confirmReject() {
+  var reason = document.getElementById('rejectReasonInput').value.trim();
+  if (!reason) { toast('Isi alasan penolakan', 'warn'); return; }
+  var data = await apiFetch('/api/admin/verify-payment', { method: 'POST', body: JSON.stringify({ paymentId: _rejectPaymentId, approve: false, rejectReason: reason }) });
+  if (data.success) { toast('Pembayaran ditolak', 'ok'); document.getElementById('rejectModal').classList.remove('open'); loadPayments(); loadDashboard(); }
+  else toast(data.error || 'Gagal', 'err');
+}
+
+// ===== CHAT =====
+async function loadChatUsers() {
+  var data = await apiFetch('/api/admin/chats');
+  if (!data.success) return;
+  var users = data.users || [];
+  var el = document.getElementById('chatUserList');
+  var chatBadge = document.getElementById('navChatBadge');
+  var totalUnread = users.reduce((s, u) => s + (u.unreadCount || 0), 0);
+  if (chatBadge) { chatBadge.textContent = totalUnread; chatBadge.style.display = totalUnread > 0 ? 'inline-flex' : 'none'; }
+  if (!users.length) { el.innerHTML = '<div style="color:var(--t3);font-size:.76rem">Belum ada chat</div>'; return; }
+  el.innerHTML = users.map(u => '<div class="chat-user-item' + (activeChat.userId === u.userId ? ' active' : '') + '" onclick="loadChatMessages(\'' + esc(u.userId) + '\',\'' + esc(u.username) + '\')">' +
+    '<div><div class="chat-user-name">' + esc(u.username) + '</div><div class="chat-user-preview">' + esc((u.lastMessage || '').substring(0, 40)) + '</div></div>' +
+    (u.unreadCount > 0 ? '<span class="unread-badge">' + u.unreadCount + '</span>' : '') + '</div>').join('');
+}
+
+async function loadChatMessages(userId, username) {
+  activeChat = { userId, username };
+  document.getElementById('chatUserTitle').textContent = username || 'User';
+  document.getElementById('chatUserSub').textContent = 'Chat aktif';
+  var data = await apiFetch('/api/admin/chat/' + userId);
+  if (!data.success) return;
+  var msgs = data.messages || [];
+  var el = document.getElementById('adminChatMsgs');
+  if (!msgs.length) { el.innerHTML = '<div class="msg user-msg" style="font-style:italic;opacity:.4">Belum ada pesan.</div>'; return; }
+  el.innerHTML = msgs.map(m => {
+    var isAdmin = m.sender === 'admin';
+    return '<div class="msg ' + (isAdmin ? 'admin-msg' : 'user-msg') + '"><div class="msg-sender">' + (isAdmin ? 'Admin' : esc(m.username)) + '</div>' + esc(m.message) + '<div class="msg-time">' + fmtDate(m.createdAt) + '</div></div>';
+  }).join('');
+  el.scrollTop = el.scrollHeight;
+  loadChatUsers();
+}
+
+async function sendAdminMsg() {
+  if (!activeChat.userId) { toast('Pilih user dulu', 'warn'); return; }
+  var input = document.getElementById('adminChatInput');
+  var message = input.value.trim();
+  if (!message) return;
+  input.value = '';
+  var data = await apiFetch('/api/admin/chat/send', { method: 'POST', body: JSON.stringify({ userId: activeChat.userId, message, adminName: 'Admin' }) });
+  if (data.success) loadChatMessages(activeChat.userId, activeChat.username);
+  else toast(data.error || 'Gagal kirim', 'err');
+}
+
+// ===== SETTINGS =====
+async function loadSettings() {
+  var data = await apiFetch('/api/admin/settings-all');
+  if (!data.success) return;
+  var s = data.settings || {};
+  var apkEl = document.getElementById('cfg_web_apk_limit'); if(apkEl && s.web_apk_limit !== undefined) apkEl.value = s.web_apk_limit;
+  var ardEl = document.getElementById('cfg_web_ard_limit'); if(ardEl && s.web_ard_limit !== undefined) ardEl.value = s.web_ard_limit;
+  var dlEl = document.getElementById('cfg_web_dl_limit'); if(dlEl && s.web_dl_limit !== undefined) dlEl.value = s.web_dl_limit;
+}
+
+async function saveSettings() {
+  var apkLimit = document.getElementById('cfg_web_apk_limit').value;
+  var ardLimit = document.getElementById('cfg_web_ard_limit').value;
+  var dlLimit = document.getElementById('cfg_web_dl_limit').value;
+  await apiFetch('/api/admin/settings', { method: 'POST', body: JSON.stringify({ key: 'web_apk_limit', value: parseInt(apkLimit) }) });
+  await apiFetch('/api/admin/settings', { method: 'POST', body: JSON.stringify({ key: 'web_ard_limit', value: parseInt(ardLimit) }) });
+  await apiFetch('/api/admin/settings', { method: 'POST', body: JSON.stringify({ key: 'web_dl_limit', value: parseInt(dlLimit) }) });
+  var msg = document.getElementById('settingsMsg');
+  msg.style.display = 'block'; msg.className = 'alert alert-success'; msg.innerHTML = '✅ Pengaturan disimpan!';
+  toast('Pengaturan disimpan!', 'ok');
+  setTimeout(() => { msg.style.display = 'none'; }, 3000);
+}
+
+// ===== QRIS =====
+var _qrisFile = null;
+function handleQrisFile(input) {
+  _qrisFile = input.files[0];
+  if (!_qrisFile) return;
+  var reader = new FileReader();
+  reader.onload = e => {
+    document.getElementById('qrisPreviewImg').src = e.target.result;
+    document.getElementById('qrisPreview').style.display = 'block';
+  };
+  reader.readAsDataURL(_qrisFile);
+}
+
+async function saveQris() {
+  if (!_qrisFile) { toast('Pilih file QRIS dulu', 'warn'); return; }
+  var fd = new FormData(); fd.append('qris', _qrisFile);
+  try {
+    var res = await fetch(API + '/api/admin/upload-qris', { method: 'POST', headers: { 'Authorization': 'Bearer ' + adminJwt }, body: fd });
+    var data = await res.json();
+    if (data.success) { toast('QRIS berhasil disimpan!', 'ok'); var m = document.getElementById('qrisMsg'); m.style.display = 'block'; m.className = 'alert alert-success'; m.textContent = 'QRIS URL: ' + data.url; }
+    else toast(data.error || 'Gagal simpan QRIS', 'err');
+  } catch(e) { toast('Gagal upload: ' + e.message, 'err'); }
+}
+
+async function deleteQris() {
+  if (!confirm('Hapus QRIS?')) return;
+  var data = await apiFetch('/api/admin/delete-qris', { method: 'DELETE' });
+  if (data.success) { toast('QRIS dihapus', 'ok'); document.getElementById('qrisPreview').style.display = 'none'; document.getElementById('qrisMsg').style.display = 'none'; _qrisFile = null; document.getElementById('qrisInput').value = ''; }
+  else toast(data.error || 'Gagal', 'err');
+}
+
+// ===== BUILD HISTORY =====
+async function loadBuildsHistory() {
+  var data = await apiFetch('/api/admin/builds');
+  if (!data.success) return;
+  _allBuilds = data.builds || [];
+  setText('buildsSubtitle', 'Total: ' + _allBuilds.length + ' build');
+  renderBuildsTable(_allBuilds);
+}
+
+function filterBuilds() {
+  var q = document.getElementById('buildSearch').value.toLowerCase();
+  var st = document.getElementById('buildStatusFilter').value;
+  _buildsPage = 1;
+  renderBuildsTable(_allBuilds.filter(b => {
+    var matchQ = !q || (b.appName || '').toLowerCase().includes(q) || (b.username || '').toLowerCase().includes(q);
+    var matchSt = !st || (b.status || '') === st;
+    return matchQ && matchSt;
+  }));
+}
+
+function renderBuildsTable(builds) {
+  var start = (_buildsPage - 1) * _buildsPerPage;
+  var page = builds.slice(start, start + _buildsPerPage);
+  var tb = document.getElementById('buildsTable');
+  if (!page.length) { tb.innerHTML = '<tr><td colspan="6" style="text-align:center;color:var(--t3)">Tidak ada data</td></tr>'; return; }
+  tb.innerHTML = page.map(b => {
+    var statusClr = b.status === 'success' ? 'var(--green)' : b.status === 'failed' ? 'var(--red3)' : 'var(--amber)';
+    var srcBadge = b.viaApi ? '<span class="badge badge-builder">API</span>' : '<span class="badge badge-free">Web</span>';
+    var dlBtn = b.downloadUrl ? '<a href="' + esc(b.downloadUrl) + '" target="_blank" class="btn btn-xs btn-secondary">↓ APK</a>' : '<span style="color:var(--t3);font-size:.65rem">-</span>';
+    return '<tr><td><div style="font-weight:600;font-size:.76rem">' + esc(b.appName || '-') + '</div><div style="font-size:.65rem;color:var(--t3)">' + esc(b.packageName || '-') + '</div></td>' +
+      '<td style="font-size:.73rem">' + esc(b.username || b.userId || '-') + '</td>' +
+      '<td>' + srcBadge + '</td>' +
+      '<td><span style="color:' + statusClr + ';font-size:.73rem;font-weight:600">' + esc(b.status || '-') + '</span></td>' +
+      '<td style="font-size:.68rem;color:var(--t3)">' + fmtDate(b.createdAt) + '</td>' +
+      '<td>' + dlBtn + '</td></tr>';
+  }).join('');
+  var total = builds.length;
+  var pages = Math.ceil(total / _buildsPerPage);
+  var pg = document.getElementById('buildsPagination');
+  if (pg) pg.innerHTML = Array.from({ length: pages }, (_, i) => i + 1).map(p => '<button onclick="_buildsPage=' + p + ';renderBuildsTable(_allBuilds)" style="padding:4px 10px;border-radius:6px;border:1px solid var(--border);background:' + (p === _buildsPage ? 'var(--red)' : 'var(--bg3)') + ';color:var(--t1);cursor:pointer;font-size:.72rem">' + p + '</button>').join('');
+}
+
+// ===== BLOCKED IPS =====
+async function loadBlockedIPs() {
+  var data = await apiFetch('/api/admin/blocked-ips');
+  if (!data.success) return;
+  var list = data.blockedIPs || [];
+  var tb = document.getElementById('blockedTable');
+  if (!list.length) { tb.innerHTML = '<tr><td colspan="3" style="text-align:center;color:var(--t3)">Tidak ada IP terblokir</td></tr>'; return; }
+  tb.innerHTML = list.map(item => '<tr><td style="font-family:var(--mono);font-size:.8rem">' + esc(item.ip) + '</td><td>' + (item.ddosScore || 0) + '</td><td><button class="btn btn-xs btn-success" onclick="unblockIP(\'' + esc(item.ip) + '\')">🔓 Unblock</button></td></tr>').join('');
+}
+
+async function unblockIP(ip) {
+  var data = await apiFetch('/api/admin/unblock-ip', { method: 'POST', body: JSON.stringify({ ip }) });
+  if (data.success) { toast('IP ' + ip + ' dibuka', 'ok'); loadBlockedIPs(); }
+  else toast(data.error || 'Gagal', 'err');
+}
+
+async function unblockAllIPs() {
+  if (!confirm('Buka semua IP terblokir?')) return;
+  var data = await apiFetch('/api/admin/unblock-all-ips', { method: 'POST' });
+  if (data.success) { toast(data.message, 'ok'); loadBlockedIPs(); }
+  else toast(data.error || 'Gagal', 'err');
+}
+
+// ===== MODAL =====
+function closeModal() { document.getElementById('modalOverlay').classList.remove('open'); }
+
+// ===== SOCKET.IO REAL-TIME =====
+function initSocketIO() {
+  try {
+    if (typeof io === 'undefined') return;
+    var socket = io(window.location.origin, { auth: { token: adminJwt } });
+    socket.on('connect', function() {
+      socket.emit('join_admin', adminJwt);
+      socket.emit('join_room', 'admin_room');
+      var dot = document.getElementById('socketDot');
+      if (dot) { dot.className = 'status-dot dot-on'; }
+      var txt = document.getElementById('socketStatusText');
+      if (txt) txt.textContent = 'Real-time aktif';
+      console.log('✅ Socket.IO admin connected');
+    });
+    socket.on('disconnect', function() {
+      var dot = document.getElementById('socketDot');
+      if (dot) { dot.className = 'status-dot dot-off'; }
+      var txt = document.getElementById('socketStatusText');
+      if (txt) txt.textContent = 'Koneksi terputus';
+    });
+    socket.on('admin_stats_update', function(stats) {
+      if (!stats) return;
+      setText('statUsers', stats.totalUsers || 0);
+      setText('statBuildToday', stats.todayBuilds || 0);
+      setText('statBuildTotal', stats.totalBuilds || 0);
+      setText('statPayPending', stats.pendingPayments || 0);
+      setText('statUsersPro', (stats.proUsers || 0) + (stats.promaxUsers || 0));
+      setText('statUnreadMsg', stats.unreadMessages || 0);
+      var navBadge = document.getElementById('navPayBadge');
+      if (navBadge) { navBadge.textContent = stats.pendingPayments || 0; navBadge.style.display = (stats.pendingPayments > 0) ? 'inline-flex' : 'none'; }
+    });
+    socket.on('payment_verified', function() { loadPayments(); loadDashboard(); });
+    socket.on('users_updated', function() { loadUsers(); loadDashboard(); });
+    socket.on('new_payment', function() { loadPayments(); loadDashboard(); toast('💰 Pembayaran baru masuk!', 'ok'); });
+    socket.on('new_user_message', function(d) {
+      loadChatUsers();
+      if (activeChat.userId === (d && d.userId)) loadChatMessages(activeChat.userId, activeChat.username);
+      toast('💬 Pesan baru dari user', 'ok');
+    });
+    socket.on('admin_message_sent', function(d) { if (activeChat.userId === (d && d.userId)) loadChatMessages(d.userId, activeChat.username); loadChatUsers(); });
+    socket.on('new_deploy', function() { toast('🚀 Deploy baru!', 'ok'); });
+    socket.on('settings_updated', function() { loadSettings(); });
+    socket.on('qris_updated', function() { toast('QRIS diperbarui', 'ok'); });
+    window._adminSocket = socket;
+  } catch(e) { console.warn('Socket.IO error:', e.message); }
+}
+
+// ===== INIT SOCKET ON LOAD =====
+document.addEventListener('DOMContentLoaded', function() {
+  var s = document.createElement('script');
+  s.src = '/socket.io/socket.io.js';
+  s.onload = function() { if (isLoggedIn) initSocketIO(); };
+  document.head.appendChild(s);
+  checkExistingSession();
+});
+
+document.addEventListener('axkaAdminLoggedIn', function() {
+  if (typeof io !== 'undefined') initSocketIO();
+});
+
+document.getElementById('loginKey').addEventListener('keydown', function(e) { if (e.key === 'Enter') doLogin(); });
+</script>
+</body>
+</html>
